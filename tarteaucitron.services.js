@@ -35,6 +35,31 @@ tarteaucitron.services.iframe = {
     }
 };
 
+// quantcast
+tarteaucitron.services.quantcast = {
+    "key": "quantcast",
+    "type": "ads",
+    "name": "Quantcast",
+    "uri": "https://legal.quantcast.com/",
+    "needConsent": true,
+    "cookies": [],
+    "js": function () {
+        "use strict";
+
+        if (tarteaucitron.user.quantcastId === undefined) {
+            return;
+        }
+
+        window._qevents = window._qevents || [];
+        window._qevents.push({
+            "qacct": tarteaucitron.user.quantcastId,
+            "labels": "_fp.event.PageView"
+        });
+
+        tarteaucitron.addScript('https://secure.quantserve.com/quant.js');
+    }
+};
+
 // openai
 tarteaucitron.services.openai = {
     "key": "openai",
