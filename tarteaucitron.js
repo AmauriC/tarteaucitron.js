@@ -1500,12 +1500,21 @@ var tarteaucitron = {
         },
         "respond": function (el, status) {
             "use strict";
-            if (el.id === '') {
+            if (!el || typeof el.id !== 'string' || el.id === '') {
                 return;
             }
+
             var key = el.id.replace(new RegExp("(Eng[0-9]+|Allow|Deni)ed", "g"), '');
 
-            if (key.substring(0, 13) === 'tarteaucitron' || key === '') {return;}
+            if (key.substring(0, 13) === 'tarteaucitron' || key === '') {
+                return;
+            }
+
+            if (!Array.isArray(tarteaucitron.job) ||
+                tarteaucitron.job.indexOf(key) === -1 ||
+                !Object.prototype.hasOwnProperty.call(tarteaucitron.services, key)) {
+                return;
+            }
 
             // return if same state
             if (tarteaucitron.state[key] === status) {
