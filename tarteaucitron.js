@@ -22,7 +22,7 @@ var tarteaucitronScriptsDiscover = document.getElementsByTagName('script'),
 
 
 var tarteaucitron = {
-    "version": "1.38.0",
+    "version": "1.39.0",
     "cdn": cdn,
     "user": {},
     "lang": {},
