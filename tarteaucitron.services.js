@@ -6104,7 +6104,7 @@ tarteaucitron.services.matomocloud = {
     "name": "Matomo Cloud (privacy by design)",
     "uri": "https://matomo.org/guide/manage-matomo/privacy/",
     "needConsent": true,
-    "cookies": ['_pk_ref', '_pk_cvar', '_pk_id', '_pk_ses', '_pk_hsr', 'mtm_consent', 'matomo_ignore', 'matomo_sessid'],
+    "cookies": ['_pk_ref', '_pk_cvar', '_pk_id', '_pk_ses', '_pk_hsr', 'mtm_consent', 'mtm_measurement_consent', 'matomo_ignore', 'matomo_sessid'],
     "js": function () {
         "use strict";
         if (tarteaucitron.user.matomoId === undefined) {
@@ -6113,7 +6113,40 @@ tarteaucitron.services.matomocloud = {
 
         window._paq = window._paq || [];
 
-        if (tarteaucitron.user.matomoFullTracking === true) {
+        // waiting for Matomo to be ready to check first party cookies
+        var interval = setInterval(function () {
+            if (typeof Matomo === 'undefined') return
+
+            clearInterval(interval)
+
+            // make Matomo cookie accessible by getting tracker
+            Matomo.getTracker();
+
+            // looping through cookies
+            var theCookies = document.cookie.split(';');
+            for (var i = 1; i <= theCookies.length; i++) {
+                var cookie = theCookies[i - 1].split('=');
+                var cookieName = cookie[0].trim();
+
+                // if cookie starts like a matomo one, register it
+                if (cookieName.indexOf('_pk_') === 0 &&
+                    tarteaucitron.services.matomocloud.cookies.indexOf(cookieName) === -1) {
+                    tarteaucitron.services.matomocloud.cookies.push(cookieName);
+                }
+            }
+        }, 100);
+        setTimeout(function () {
+            clearInterval(interval);
+        }, 10000);
+
+        if (tarteaucitron.user.matomoHybrid === true) {
+            window._paq.push(["requireConsentForRestrictedData"]); // toujours en premier
+            window._paq.push(["rememberConsentGiven"]);
+            if (tarteaucitron.services.matomocloud.pageViewSent === true) {
+                return; // page vue déjà envoyée sur cette page : Matomo envoie un ping
+            }
+            tarteaucitron.services.matomocloud.pageViewSent = true;
+        } else if (tarteaucitron.user.matomoFullTracking === true) {
             window._paq.push(["requireCookieConsent"]);
             window._paq.push(["setCookieConsentGiven"]);
             window._paq.push(["trackAllContentImpressions"]);
@@ -6139,28 +6172,6 @@ tarteaucitron.services.matomocloud = {
         if (typeof tarteaucitron.user.matomocloudMore === 'function') {
             tarteaucitron.user.matomocloudMore();
         }
-
-        // waiting for Matomo to be ready to check first party cookies
-        var interval = setInterval(function () {
-            if (typeof Matomo === 'undefined') return
-
-            clearInterval(interval)
-
-            // make Matomo cookie accessible by getting tracker
-            Matomo.getTracker();
-
-            // looping through cookies
-            var theCookies = document.cookie.split(';');
-            for (var i = 1; i <= theCookies.length; i++) {
-                var cookie = theCookies[i - 1].split('=');
-                var cookieName = cookie[0].trim();
-
-                // if cookie starts like a matomo one, register it
-                if (cookieName.indexOf('_pk_') === 0) {
-                    tarteaucitron.services.matomo.cookies.push(cookieName);
-                }
-            }
-        }, 100);
     },
     "fallback": function () {
         "use strict";
@@ -6169,14 +6180,23 @@ tarteaucitron.services.matomocloud = {
         }
 
         window._paq = window._paq || [];
-        if (tarteaucitron.user.matomoFullTracking === true) {
+        if (tarteaucitron.user.matomoHybrid === true) {
+            window._paq.push(["requireConsentForRestrictedData"]); // toujours en premier
+            window._paq.push(["forgetConsentGiven"]); // la mesure continue sous exemption
+            if (tarteaucitron.services.matomocloud.pageViewSent === true) {
+                return; // refus après acceptation sur la même page : pas de seconde page vue
+            }
+            tarteaucitron.services.matomocloud.pageViewSent = true;
+        } else if (tarteaucitron.user.matomoFullTracking === true) {
             window._paq.push(["requireCookieConsent"]);
         } else {
             window._paq.push(["requireConsent"]);
         }
         window._paq.push(["setSiteId", tarteaucitron.user.matomoId]);
         window._paq.push(["setTrackerUrl", tarteaucitron.user.matomoHost + "matomo.php"]);
-        window._paq.push(["trackPageView"]);
+        if (tarteaucitron.user.matomoDontTrackPageView !== true) {
+            window._paq.push(["trackPageView"]);
+        }
         window._paq.push(["enableLinkTracking"]);
 
         if (typeof tarteaucitron.user.matomocloudMore === 'function') {
