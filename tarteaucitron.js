@@ -1973,7 +1973,6 @@ var tarteaucitron = {
         "toggle": function (id, closeClass) {
             "use strict";
             var div = document.getElementById(id);
-
             if (div === null) {
                 return;
             }
@@ -1990,6 +1989,12 @@ var tarteaucitron = {
                 div.style.display = 'block';
             } else {
                 div.style.display = 'none';
+            }
+
+            // Recalculate the panel size
+            var elMain = document.getElementById('tarteaucitron');
+            if (elMain && elMain.style.display === 'block' && elMain.contains(div)) {
+                tarteaucitron.userInterface.jsSizing('main');
             }
         },
         "order": function (id) {
@@ -2017,12 +2022,12 @@ var tarteaucitron = {
                 });
             }
         },
-        "taclayoutPending": false,
+        "taclayoutPending": {},
         "jsSizing": function (type) {
             "use strict";
 
-            if (tarteaucitron.taclayoutPending) return;
-            tarteaucitron.taclayoutPending = true;
+            if (tarteaucitron.userInterface.taclayoutPending[type]) return;
+            tarteaucitron.userInterface.taclayoutPending[type] = true;
 
             if (type === 'box') {
                 var elCookiesNumber = document.getElementById('tarteaucitronCookiesNumber');
@@ -2036,7 +2041,7 @@ var tarteaucitron = {
             }
 
             window.requestAnimationFrame(function() {
-                tarteaucitron.taclayoutPending = false;
+                tarteaucitron.userInterface.taclayoutPending[type] = false;
 
                 var winH = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
                 var winW = window.innerWidth || document.documentElement.clientWidth;
@@ -2059,15 +2064,12 @@ var tarteaucitron = {
                         var hMain = elMain.offsetHeight;
                         var hClose = elClose.offsetHeight;
 
-                        tarteaucitron.userInterface.css('tarteaucitronServices', 'height', (hMain - hClose + 4) + 'px');
+                        tarteaucitron.userInterface.css('tarteaucitronServices', 'height', Math.max(0, hMain - hClose + 4) + 'px');
                         tarteaucitron.userInterface.css('tarteaucitronServices', 'overflow-x', 'auto');
 
-                        var mTop = (winW <= 767) ? 0 : ((winH - hMain) / 2) - 21;
-                        var elOffset = document.getElementById('tarteaucitronMainLineOffset');
-                        if (hMain < (winH / 2) && elOffset) {
-                            mTop -= elOffset.offsetHeight;
-                        }
-                        tarteaucitron.userInterface.css('tarteaucitron', 'top', Math.max(0, mTop) + 'px');
+                        var mTop = (winW <= 767) ? 0 : Math.max(0, (winH - elMain.offsetHeight) / 2);
+
+                        tarteaucitron.userInterface.css('tarteaucitron', 'top', mTop + 'px');
                     }
                 }
 
