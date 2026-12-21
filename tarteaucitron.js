@@ -2029,12 +2029,18 @@ var tarteaucitron = {
             if (tarteaucitron.userInterface.taclayoutPending[type]) return;
             tarteaucitron.userInterface.taclayoutPending[type] = true;
 
+            var servicesScrollTop = 0;
+
             if (type === 'box') {
                 var elCookiesNumber = document.getElementById('tarteaucitronCookiesNumber');
                 if (elCookiesNumber) tarteaucitron.userInterface.css('tarteaucitronCookiesNumber', 'padding', '0px 10px');
             } else if (type === 'main') {
                 var elServices = document.getElementById('tarteaucitronServices');
-                if (elServices) tarteaucitron.userInterface.css('tarteaucitronServices', 'height', 'auto');
+
+                if (elServices) {
+                    servicesScrollTop = elServices.scrollTop;
+                    tarteaucitron.userInterface.css('tarteaucitronServices', 'height', 'auto');
+                }
             } else if (type === 'cookie') {
                 var elCookiesList = document.getElementById('tarteaucitronCookiesList');
                 if (elCookiesList) tarteaucitron.userInterface.css('tarteaucitronCookiesList', 'height', 'auto');
@@ -2067,9 +2073,12 @@ var tarteaucitron = {
                         tarteaucitron.userInterface.css('tarteaucitronServices', 'height', Math.max(0, hMain - hClose + 4) + 'px');
                         tarteaucitron.userInterface.css('tarteaucitronServices', 'overflow-x', 'auto');
 
-                        var mTop = (winW <= 767) ? 0 : Math.max(0, (winH - elMain.offsetHeight) / 2);
+                        var mTop = (winW <= 767) ? 0 : Math.max(0, ((winH - elMain.offsetHeight) / 2) - 15);
 
                         tarteaucitron.userInterface.css('tarteaucitron', 'top', mTop + 'px');
+
+                        // Restore scroll position
+                        elServices.scrollTop = servicesScrollTop;
                     }
                 }
 
