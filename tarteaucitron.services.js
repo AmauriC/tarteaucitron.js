@@ -35,6 +35,21 @@ tarteaucitron.services.iframe = {
     }
 };
 
+// billetweb
+tarteaucitron.services.billetweb = {
+    "key": "billetweb",
+    "type": "support",
+    "name": "billetweb",
+    "uri": "https://www.billetweb.fr/fr-fr/mentions-legales",
+    "needConsent": true,
+    "cookies": [],
+    "js": function () {
+        "use strict";
+
+        tarteaucitron.addScript('https://www.billetweb.fr/js/export.js');
+    }
+};
+
 // quantcast
 tarteaucitron.services.quantcast = {
     "key": "quantcast",
