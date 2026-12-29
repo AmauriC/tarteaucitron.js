@@ -2926,7 +2926,10 @@ tarteaucitron.services.clarity = {
         window["clarity"] = window["clarity"] || function () { (window["clarity"].q = window["clarity"].q || []).push(arguments) };
 
         tarteaucitron.addScript('https://www.clarity.ms/tag/' + tarteaucitron.user.clarity, '', function() {
-            window["clarity"]("consent");
+            // with bingConsentMode, this also runs when the visitor has not answered yet or has refused
+            if (tarteaucitron.state.clarity === true) {
+                window["clarity"]("consent");
+            }
         });
     },
     "fallback": function () {
